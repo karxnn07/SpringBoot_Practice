@@ -29,4 +29,17 @@ public class UserService {
     public static User getUserById(Integer id) {
         return userDB.get(id);
     }
+
+    public static User updateUser(Integer id, User userReq) {
+        if (!userDB.containsKey(id)) {
+            return null;
+        }
+
+        userDB.put(id, userReq);
+        return userReq;
+    }
+
+    public static User deleteUser(Integer id) {
+        return userDB.remove(id);
+    }
 }
