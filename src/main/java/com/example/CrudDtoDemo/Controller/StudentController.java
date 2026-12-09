@@ -1,9 +1,11 @@
 package com.example.CrudDtoDemo.Controller;
 
-import com.example.CrudDtoDemo.Entity.Student;
 import com.example.CrudDtoDemo.Service.StudentService;
-import com.example.CrudDtoDemo.dto.StudentRequestDto;
-import com.example.CrudDtoDemo.dto.StudentResponseDto;
+import com.example.CrudDtoDemo.dto.CreateStudentRequestDto;
+import com.example.CrudDtoDemo.dto.CreateStudentResponseDto;
+import com.example.CrudDtoDemo.dto.UpdateStudentRequestDto;
+import com.example.CrudDtoDemo.dto.UpdateStudentResponseDto;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,10 +23,10 @@ public class StudentController {
     }
 
 //    Create :-
-    @PostMapping("/create")
-    public ResponseEntity<StudentResponseDto> createStudent(
-            @RequestBody StudentRequestDto studentRequestDto) {
-        StudentResponseDto createdStudent = studentService.createStudent(studentRequestDto);
+    @PostMapping
+    public ResponseEntity<CreateStudentResponseDto> createStudent(
+            @Valid @RequestBody CreateStudentRequestDto studentRequestDto) {
+        CreateStudentResponseDto createdStudent = studentService.createStudent(studentRequestDto);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -32,60 +34,40 @@ public class StudentController {
     }
 
 //    Get :-
-    @GetMapping("/get")
-    public ResponseEntity<Student> getStudent(@RequestParam Long id) {
-        Student studentResp = studentService.getStudent(id);
-
-        if (studentResp == null) {
-            return ResponseEntity.notFound().build();
-        }
+    @GetMapping("{id}")
+    public ResponseEntity<CreateStudentResponseDto> getStudent(@PathVariable Long id) {
+        CreateStudentResponseDto studentResp = studentService.getStudent(id);
 
         return ResponseEntity.ok(studentResp);
     }
 
-    @GetMapping("/getAll")
-    public ResponseEntity<List<Student>> getAllStudent() {
-        List<Student> studentList = studentService.getAllStudent();
-
-        if (studentList.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
+    @GetMapping
+    public ResponseEntity<List<CreateStudentResponseDto>> getAllStudent() {
+        List<CreateStudentResponseDto> studentList = studentService.getAllStudent();
 
         return ResponseEntity.ok(studentList);
     }
 
 //    Update :-
-    @PutMapping("/update")
-    public ResponseEntity<Student> updateStudent(@RequestParam Long id,
-                                                 @RequestBody Student studentReq) {
-        Student studentResp = studentService.updateStudent(id, studentReq);
-
-        if (studentResp == null) {
-            return ResponseEntity.notFound().build();
-        }
+    @PutMapping
+    public ResponseEntity<UpdateStudentResponseDto> updateStudent(@RequestParam Long id,
+                                                 @RequestBody UpdateStudentRequestDto studentReq) {
+        UpdateStudentResponseDto studentResp =
+                studentService.updateStudent(id, studentReq);
 
         return ResponseEntity.ok(studentResp);
     }
 
 //    Delete :-
-    @DeleteMapping("/delete")
-    public ResponseEntity<String> deleteStudent(@RequestParam Long id) {
-        Boolean isDeleted = studentService.deleteStudent(id);
+    @DeleteMapping("{id}")
+    public ResponseEntity<String> deleteStudent(@PathVariable Long id) {
+         studentService.deleteStudent(id);
 
-        if (!isDeleted) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok("Record deleted!!");
+        return ResponseEntity.noContent().build();
     }
     @PatchMapping("/delete-soft")
     public ResponseEntity<String> deleteStudentSoftly(@RequestParam Long id) {
-        Boolean isDeleted = studentService.deleteStudentSoftly(id);
 
-        if (!isDeleted) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok("Record deleted");
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,11 +1,19 @@
 package com.example.CrudDtoDemo.dto;
 
-public class StudentRequestDto {
+public class UpdateStudentRequestDto {
+
+    private long id;
     private String name;
     private int age;
-    private String email;
     private int rollNo;
-    private String subject;
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
 
     public String getName() {
         return name;
@@ -23,27 +31,11 @@ public class StudentRequestDto {
         this.age = age;
     }
 
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
     public int getRollNo() {
         return rollNo;
     }
 
     public void setRollNo(int rollNo) {
         this.rollNo = rollNo;
-    }
-
-    public String getSubject() {
-        return subject;
-    }
-
-    public void setSubject(String subject) {
-        this.subject = subject;
     }
 }

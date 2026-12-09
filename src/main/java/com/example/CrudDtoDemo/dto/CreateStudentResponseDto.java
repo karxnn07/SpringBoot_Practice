@@ -1,6 +1,6 @@
 package com.example.CrudDtoDemo.dto;
 
-public class StudentResponseDto {
+public class CreateStudentResponseDto {
     private long id;
     private String name;
     private int age;

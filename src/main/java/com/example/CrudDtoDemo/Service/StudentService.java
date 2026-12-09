@@ -2,8 +2,12 @@ package com.example.CrudDtoDemo.Service;
 
 import com.example.CrudDtoDemo.Entity.Student;
 import com.example.CrudDtoDemo.Repository.StudentRepository;
-import com.example.CrudDtoDemo.dto.StudentRequestDto;
-import com.example.CrudDtoDemo.dto.StudentResponseDto;
+import com.example.CrudDtoDemo.dto.CreateStudentRequestDto;
+import com.example.CrudDtoDemo.dto.CreateStudentResponseDto;
+import com.example.CrudDtoDemo.dto.UpdateStudentRequestDto;
+import com.example.CrudDtoDemo.dto.UpdateStudentResponseDto;
+import com.example.CrudDtoDemo.exception.DuplicateResourceException;
+import com.example.CrudDtoDemo.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -19,75 +23,79 @@ public class StudentService {
         this.studentRepository = studentRepository;
     }
 
-    public StudentResponseDto createStudent(StudentRequestDto studentReqDto) {
+    public CreateStudentResponseDto createStudent(CreateStudentRequestDto studentReqDto) {
         Student student = mapToEntity(studentReqDto);
 
-        student.setCreatedAt(LocalDateTime.now().toString());
-        student.setUpdatedAt(LocalDateTime.now().toString());
-
+        if(emailExists(student)) {
+            throw new DuplicateResourceException("Student with email "
+                    + student.getEmail() + " already exists");
+        }
         Student studentResp = studentRepository.save(student);
 
-        return mapToDto(studentResp);
+        return mapToCreateDto(studentResp);
     }
 
-    public Student getStudent(Long id) {
-        Optional<Student> studentResp = studentRepository.findById(id);
+    public CreateStudentResponseDto getStudent(Long id) {
+//        Optional<Student>
+        Student studentResp = studentRepository.
+                findById(id).
+                orElseThrow(() ->
+                        new ResourceNotFoundException("Student with id " + id + " not found"));
 
-        if (studentResp.isPresent()) {
-            return studentResp.get();
-        }
-        return null;
+//        if (studentResp.isPresent()) {
+//            return mapToCreateDto(studentResp.get());
+//        }
+//        return null;
+
+//        return mapToCreateDto(studentResp.get());
+
+        return mapToCreateDto(studentResp);
+
     }
 
-    public List<Student> getAllStudent() {
+    public List<CreateStudentResponseDto> getAllStudent() {
         List<Student> studentList = studentRepository.findByDeletedIsFalse();
-        return studentList;
+
+        return studentList.stream()
+                .map(this::mapToCreateDto).toList();
     }
 
-    public Student updateStudent(Long id, Student studentReq) {
-        Optional<Student> existingStudent = studentRepository.findByIdAndDeletedIsFalse(id);
+    public UpdateStudentResponseDto updateStudent(Long id, UpdateStudentRequestDto studentReq) {
+        Student existingStudent = studentRepository.
+                findByIdAndDeletedIsFalse(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Student with id " + id + " not found"));
 
-        if(existingStudent.isEmpty()) {
-            return null;
-        }
-        Student studentToSave = existingStudent.get();
+        existingStudent.setName(studentReq.getName());
+        existingStudent.setRollNo(studentReq.getRollNo());
+        existingStudent.setAge(studentReq.getAge());
+        existingStudent.setDeleted(false);
+        existingStudent.setUpdatedAt(String.valueOf(LocalDateTime.now()));
 
-        studentToSave.setName(studentReq.getName());
-        studentToSave.setRollNo(studentReq.getRollNo());
-        studentToSave.setSubject(studentReq.getSubject());
-        studentToSave.setEmail(studentReq.getEmail());
+        Student savedStudent = studentRepository.save(existingStudent);
 
-        return studentRepository.save(studentToSave);
+        return mapToUpdateDto(savedStudent);
     }
 
-    public Boolean deleteStudent(Long id) {
-        Boolean isStudent = studentRepository.existsById(id);
+    public void deleteStudent(Long id) {
+        Student studentToBeDeleted = studentRepository.
+                findById(id).
+                orElseThrow(() ->
+                        new ResourceNotFoundException("Student with id " + id + " not found"));
 
-        if(!isStudent) {
-            return false;
-        }
-
-        studentRepository.deleteById(id);
-        return true;
+        studentRepository.delete(studentToBeDeleted);
     }
 
-    public boolean deleteStudentSoftly(Long id) {
-        Boolean isDeleted = studentRepository.existsById(id);
-        Optional<Student> existingStudent = studentRepository.findByIdAndDeletedIsFalse(id);
+    public void deleteStudentSoftly(Long id) {
+        Student studentToBeDeleted = studentRepository.
+                findByIdAndDeletedIsFalse(id).
+                orElseThrow(() ->
+                        new ResourceNotFoundException("Student with id " + id + " not found"));
 
-        if(existingStudent.isEmpty()) {
-            return false;
-        }
-
-        Student studentToSave = existingStudent.get();
-        studentToSave.setDeleted(true);
-
-        studentRepository.save(studentToSave);
-
-        return true;
+        studentToBeDeleted.setDeleted(true);
+        studentRepository.save(studentToBeDeleted);
     }
 
-    private Student mapToEntity(StudentRequestDto studentReqDto) {
+    private Student mapToEntity(CreateStudentRequestDto studentReqDto) {
         Student student = new Student();
 
         student.setName(studentReqDto.getName());
@@ -95,13 +103,15 @@ public class StudentService {
         student.setEmail(studentReqDto.getEmail());
         student.setRollNo(studentReqDto.getRollNo());
         student.setSubject(studentReqDto.getSubject());
+        student.setCreatedAt(LocalDateTime.now().toString());
+        student.setUpdatedAt(LocalDateTime.now().toString());
 
         student.setDeleted(false);
         return student;
     }
 
-    private StudentResponseDto mapToDto(Student student) {
-        StudentResponseDto responseDto = new StudentResponseDto();
+    private CreateStudentResponseDto mapToCreateDto(Student student) {
+        CreateStudentResponseDto responseDto = new CreateStudentResponseDto();
 
         responseDto.setId(student.getId());
         responseDto.setName(student.getName());
@@ -114,5 +124,23 @@ public class StudentService {
         responseDto.setUpdatedAt(student.getUpdatedAt());
 
         return responseDto;
+    }
+
+    private UpdateStudentResponseDto mapToUpdateDto(Student student) {
+        UpdateStudentResponseDto responseDto = new UpdateStudentResponseDto();
+
+        responseDto.setName(student.getName());
+        responseDto.setRollNo(student.getRollNo());
+        responseDto.setId(student.getId());
+        responseDto.setAge(student.getAge());
+        responseDto.setSubject(student.getSubject());
+        responseDto.setUpdatedAt(String.valueOf(LocalDateTime.now()));
+        responseDto.setMessage("Student updated successfully!!");
+
+        return responseDto;
+    }
+
+    private boolean emailExists(Student student) {
+        return studentRepository.existsByEmail(student.getEmail());
     }
 }
