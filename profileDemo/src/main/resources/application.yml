@@ -1,0 +1,18 @@
+#spring.application.name=profileDemo
+#
+#server.port=9090
+#
+#app.welcome.message=Hello, Welcome to my application
+
+spring:
+  application:
+    name: profileDemo
+
+server:
+  port: 9090
+
+app:
+  welcome:
+    message: Hello, Welcome to my application
+    code: 200
+    users: Karan, Raju, Shubham, Dablu
