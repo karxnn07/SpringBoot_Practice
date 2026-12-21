@@ -3,10 +3,7 @@ package com.example.AopDemo.controller;
 import com.example.AopDemo.dto.Student;
 import com.example.AopDemo.service.StudentService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/students")
@@ -23,5 +20,11 @@ public class StudentController {
         Student s = studentService.createStudent(student);
 
         return ResponseEntity.ok(s);
+    }
+
+    @GetMapping
+    public ResponseEntity<String> getStudent() {
+        String s = "All student data";
+        return ResponseEntity.ok(studentService.getStudent(s));
     }
 }
